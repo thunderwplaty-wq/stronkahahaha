@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Robux Shop</title>
+    
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-main: #111214;
+            --text-muted: #66686a;
+            --accent-blue: #2a5df6;
+            --accent-blue-hover: #1e46c7;
+            --button-bg: #e3e4e6;
+            --button-text: #111214;
+            --border-color: #e3e4e6;
+            --modal-bg: rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Kontener główny - imitacja telefonu */
+        .phone-container {
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Górna belka nawigacji */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background-color: var(--bg-color);
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .balance-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--text-main);
+        }
+
+        .robux-logo-svg {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            vertical-align: middle;
+            pointer-events: none; /* Zapobiega blokowaniu kliknięć przez SVG */
+        }
+
+        .action-btn {
+            background: #e3e4e6;
+            color: var(--text-main);
+            border: none;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Zawartość główna */
+        .main-content {
+            padding: 20px;
+            padding-bottom: 130px; /* Zapas na stopkę na dole */
+            flex-grow: 1;
+            background-image: 
+                radial-gradient(circle, #f0f0f0 1px, transparent 1px),
+                radial-gradient(circle, #f0f0f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        .main-title {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+            color: #0f1011;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .disclaimer-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .disclaimer-text strong {
+            color: #111214;
+            font-weight: 600;
+        }
+
+        /* Pakiety Robux */
+        .packages-card {
+            background: #f8f9fa;
+            border: 1px solid #eef0f2;
+            border-radius: 24px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .package-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 4px;
+            border-bottom: 1px solid #eef0f2;
+        }
+
+        .package-row:last-child {
+            border-bottom: none;
+        }
+
+        .package-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .package-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .for-you-tag {
+            background: #e3e4e6;
+            color: #4a4c4e;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Przyciski cenowe */
+        .price-btn {
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 12px 20px;
+            min-width: 110px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        .price-btn:active {
+            transform: scale(0.97);
+        }
+
+        .price-btn.blue-btn {
+            background-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        /* Estetyczna sekcja podarunku wewnątrz strony */
+        .promo-gift-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 20px;
+            padding: 20px;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .promo-gift-box h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .promo-gift-box p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        /* Stopka z przyciskiem podarunku */
+        .gift-action-banner {
+            background-color: #111214;
+            color: #ffffff;
+            padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px)) 20px;
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.25);
+            z-index: 500;
+        }
+
+        /* Główny przycisk podarowania */
+        .gift-btn {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: background-color 0.15s;
+            pointer-events: auto !important; /* Wymuszenie klikalności */
+        }
+
+        .gift-btn:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .gift-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Nakładka modalna (Overlay) */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--modal-bg);
+            display: none; /* Kontrolowane wyłącznie za pomocą display w JS */
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+
+        /* Okienko modalne */
+        .modal {
+            background-color: #ffffff;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            width: 100%;
+            max-width: 430px;
+            padding: 24px;
+            padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            color: var(--text-main);
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.3);
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--text-muted);
+            padding: 0 5px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .input-field {
+            background-color: #f3f4f6;
+            border: 1px solid #e3e4e6;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 15px;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-blue);
+            background-color: #ffffff;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .success-animation {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Wektorowe logo Robux -->
+    <svg style="display: none;">
+        <g id="robux-logo-svg-path">
+            <path d="M50,4 L88,26 L88,74 L50,96 L12,74 L12,26 Z" fill="#393b3d" stroke="#393b3d" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M50,14 L79,31 L79,69 L50,86 L21,69 L21,31 Z" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M50,22 L72,35 L72,65 L50,78 L28,65 L28,35 Z" fill="#393b3d" stroke="#393b3d" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="38" y="38" width="24" height="24" fill="#ffffff" />
+        </g>
+    </svg>
+
+    <div class="phone-container">
+        <!-- Górna nawigacja -->
+        <nav class="top-nav">
+            <button class="close-btn" onclick="alert('Zamknięto sklep')">&times;</button>
+            <div class="balance-pill">
+                <svg class="robux-logo-svg" viewBox="0 0 100 100" style="margin-right: 4px;">
+                    <use href="#robux-logo-svg-path"/>
+                </svg>
+                <span id="robuxBalance">25</span>
+            </div>
+            <button class="action-btn" onclick="alert('Skopiowano link do sklepu!')">Wyślij</button>
+        </nav>
+
+        <!-- Zawartość główna -->
+        <div class="main-content">
+            <h1 class="main-title">Kup Robuxy</h1>
+            
+            <h2 class="section-title">Niezawodne pakiety</h2>
+            <p class="disclaimer-text">
+                Kupując Robuxy, akceptujesz nasze <strong>Warunki użytkowania</strong>, w tym zasady anulowania zakupu i bezpieczeństwa konta.
+            </p>
+
+            <!-- Lista standardowych pakietów -->
+            <div class="packages-card">
+                <!-- 10 000 -->
+                <div class="package-row">
+                    <div class="package-left">
+                        <svg class="robux-logo-svg" viewBox="0 0 100 100">
+                            <use href="#robux-logo-svg-path"/>
+                        </svg>
+                        <span class="package-amount">10 000</span>
+                    </div>
+                    <button class="price-btn" onclick="alert('Kupujesz pakiet 10 000 Robux za 599,99 zł')">599,99 zł</button>
+                </div>
+
+                <!-- 4 500 -->
+                <div class="package-row">
+                    <div class="package-left">
+                        <svg class="robux-logo-svg" viewBox="0 0 100 100">
+                            <use href="#robux-logo-svg-path"/>
+                        </svg>
+                        <span class="package-amount">4 500</span>
+                    </div>
+                    <button class="price-btn" onclick="alert('Kupujesz pakiet 4 500 Robux za 299,99 zł')">299,99 zł</button>
+                </div>
+
+                <!-- 3 150 (Polecane) -->
+                <div class="package-row">
+                    <div class="package-left">
+                        <svg class="robux-logo-svg" viewBox="0 0 100 100">
+                            <use href="#robux-logo-svg-path"/>
+                        </svg>
+                        <span class="package-amount">3 150</span>
+                        <span class="for-you-tag">Dla Ciebie</span>
+                    </div>
+                    <button class="price-btn blue-btn" onclick="alert('Kupujesz polecany pakiet 3 150 Robux za 199,99 zł')">199,99 zł</button>
+                </div>
+
+                <!-- 1 700 -->
+                <div class="package-row">
+                    <div class="package-left">
+                        <svg class="robux-logo-svg" viewBox="0 0 100 100">
+                            <use href="#robux-logo-svg-path"/>
+                        </svg>
+                        <span class="package-amount">1 700</span>
+                    </div>
+                    <button class="price-btn" onclick="alert('Kupujesz pakiet 1 700 Robux za 119,99 zł')">119,99 zł</button>
+                </div>
+
+                <!-- 800 -->
+                <div class="package-row">
+                    <div class="package-left">
+                        <svg class="robux-logo-svg" viewBox="0 0 100 100">
+                            <use href="#robux-logo-svg-path"/>
+                        </svg>
+                        <span class="package-amount">800</span>
+                    </div>
+                    <button class="price-btn" onclick="alert('Kupujesz pakiet 800 Robux za 59,99 zł')">59,99 zł</button>
+                </div>
+
+                <!-- 400 -->
+                <div class="package-row">
+                    <div class="package-left">
+                        <svg class="robux-logo-svg" viewBox="0 0 100 100">
+                            <use href="#robux-logo-svg-path"/>
+                        </svg>
+                        <span class="package-amount">400</span>
+                    </div>
+                    <button class="price-btn" onclick="alert('Kupujesz pakiet 400 Robux za 29,99 zł')">29,99 zł</button>
+                </div>
+            </div>
+
+            <!-- Estetyczna sekcja wysyłania prezentu bezpośrednio na stronie -->
+            <div class="promo-gift-box">
+                <h3>Chcesz zrobić komuś niespodziankę? 🎁</h3>
+                <p>Wyślij dowolną ilość Robuxów bezpośrednio na konto innego gracza za pomocą naszej bezpiecznej usługi podarunkowej.</p>
+                <button type="button" class="gift-btn" onclick="openCustomGiftModal()">
+                    PODARUJ ROBUXY TERAZ
+                </button>
+            </div>
+        </div>
+
+        <!-- Dolna stopka systemowa -->
+        <div class="gift-action-banner">
+            <button type="button" class="gift-btn" onclick="openCustomGiftModal()">
+                Podaruj Robuxy (Dowolna ilość)
+            </button>
+        </div>
+    </div>
+
+    <!-- Panel wyskakujący (Modal) -->
+    <div class="overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal" id="giftModalContent" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-title">Podaruj Robuxy</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <!-- Krok 1: Wprowadzanie danych -->
+            <div id="stepForm">
+                <div class="input-group" style="margin-bottom: 14px;">
+                    <label class="input-label" for="recipientUser">Nazwa użytkownika obdarowywanego</label>
+                    <input type="text" id="recipientUser" class="input-field" placeholder="Wpisz nick gracza..." autocomplete="off">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label class="input-label" for="robuxAmountInput">Ilość Robuxów do podarowania</label>
+                    <input type="number" id="robuxAmountInput" class="input-field" placeholder="np. 1000" min="1" step="1" autocomplete="off">
+                </div>
+
+                <button type="button" class="gift-btn" onclick="processCustomGift()">
+                    Zatwierdź i Wyślij Prezent
+                </button>
+            </div>
+
+            <!-- Krok 2: Proces ładowania -->
+            <div id="stepLoading" style="display: none; text-align: center; padding: 20px 0;">
+                <div class="spinner"></div>
+                <p style="font-weight: 600; font-size: 15px;">Weryfikacja użytkownika i wysyłanie prezentu...</p>
+            </div>
+
+            <!-- Krok 3: Potwierdzenie sukcesu -->
+            <div id="stepSuccess" style="display: none;" class="success-animation">
+                <div class="success-icon">🎁</div>
+                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 10px;">Wysłano pomyślnie!</h3>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;" id="successMessage">
+                    Twoje Robuxy zostały pomyślnie wysłane.
+                </p>
+                <button type="button" class="price-btn blue-btn" style="width: 100%;" onclick="closeModal()">Gotowe</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openCustomGiftModal() {
+            // Czyszczenie pól tekstowych
+            const recipientUser = document.getElementById('recipientUser');
+            const robuxAmountInput = document.getElementById('robuxAmountInput');
+            if (recipientUser) recipientUser.value = '';
+            if (robuxAmountInput) robuxAmountInput.value = '';
+
+            // Pokazywanie pierwszego etapu
+            document.getElementById('stepForm').style.display = 'block';
+            document.getElementById('stepLoading').style.display = 'none';
+            document.getElementById('stepSuccess').style.display = 'none';
+
+            // Pokazywanie nakładki
+            const overlay = document.getElementById('modalOverlay');
+            if (overlay) {
+                overlay.style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        function processCustomGift() {
+            const user = document.getElementById('recipientUser').value.trim();
+            const amount = document.getElementById('robuxAmountInput').value.trim();
+
+            if (!user) {
+                alert('Wprowadź poprawną nazwę użytkownika!');
+                return;
+            }
+            if (!amount || parseInt(amount) <= 0) {
+                alert('Wprowadź poprawną ilość Robuxów (większą od 0)!');
+                return;
+            }
+
+            // Przejście do ekranu ładowania
+            document.getElementById('stepForm').style.display = 'none';
+            document.getElementById('stepLoading').style.display = 'block';
+
+            setTimeout(() => {
+                // Pokazanie sukcesu po 2 sekundach
+                document.getElementById('stepLoading').style.display = 'none';
+                document.getElementById('stepSuccess').style.display = 'block';
+                
+                const formattedAmount = parseInt(amount).toLocaleString();
+                document.getElementById('successMessage').innerHTML = `Prezent w postaci <strong>${formattedAmount} Robux</strong> został pomyślnie wysłany użytkownikowi <strong>${escapeHTML(user)}</strong>!`;
+            }, 2000);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
